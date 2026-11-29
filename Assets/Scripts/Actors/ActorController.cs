@@ -67,7 +67,11 @@ public abstract class ActorController : MonoBehaviour
             // We are actually switching.
             if (value != m_isMoving) {
                 m_isMoving = value;
-                animator.SetBool(m_isMovingAnimParamName, value);
+                animator.SetBool(m_isMovingAnimParamName, m_isMoving);
+            }
+
+            if (!m_isMoving) {
+                StopMoving();
             }
         }
     }
@@ -292,7 +296,8 @@ public abstract class ActorController : MonoBehaviour
         // have canMove set to false, but a knockback can still move it.
         if (force > 0 && duration > 0) {
             rb.linearVelocity = direction.normalized * force;
-            Stun(duration);
+            //Stun(duration);
+            StartCoroutine(KnockbackCR(duration));
         }
     }
 
@@ -336,6 +341,13 @@ public abstract class ActorController : MonoBehaviour
 
         attackEnabled = true;
         canMove = true;
+    }
+
+    private IEnumerator KnockbackCR(float duration)
+    {
+        yield return StunCR(duration);
+
+        StopMoving();
     }
 
 

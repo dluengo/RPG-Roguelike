@@ -48,7 +48,7 @@ public class ProjectileController : MonoBehaviour
         // leave it as is as I think it is easier to follow the logic.
         if (throwerTrap != null) {
             if (triggerActor != null) {
-                Vector2 kbDir = (transform.position - triggerActor.transform.position).normalized;
+                Vector2 kbDir = (triggerActor.transform.position - transform.position).normalized;
 
                 if (throwerTrap.IsEnemy(triggerActor)) {
                     OnProjectileHit?.Invoke(triggerGO);

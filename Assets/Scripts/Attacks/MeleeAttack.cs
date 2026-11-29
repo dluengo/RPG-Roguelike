@@ -62,10 +62,12 @@ public class MeleeAttack : AttackBase
             if (actorHit) {
                 RaiseEventsOnHit(actorHit.gameObject);
                 actorHit.TakeDamage(damage);
-                actorHit.Knockback(transform.position, knockbackForce, knockbackDuration);
+
+                Vector2 kbDir = (actorHit.transform.position - transform.position).normalized;
+                actorHit.Knockback(kbDir, knockbackForce, knockbackDuration);
             }
             else {
-                Debug.LogWarning($"{name}: TryHit(): object hit {actorHit.name} doesn't have ActorController");
+                Debug.LogWarning($"{name}: TryHit(): object hit {hit.transform.name} doesn't have ActorController");
             }
         }
     }
