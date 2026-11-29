@@ -1,4 +1,5 @@
 using System;
+using UnityEditor.Build;
 using UnityEngine;
 
 [RequireComponent(typeof(Collider2D))]
@@ -16,6 +17,10 @@ public class ProjectileController : MonoBehaviour
 
     private Vector2 direction;
     private GameObject throwerGO;
+
+
+    // ---------- Events ----------
+    public event Action<GameObject> OnProjectileHit;
 
 
     // ---------- Unity Methods ----------
@@ -43,18 +48,24 @@ public class ProjectileController : MonoBehaviour
         // leave it as is as I think it is easier to follow the logic.
         if (throwerTrap != null) {
             if (triggerActor != null) {
+                Vector2 kbDir = (transform.position - triggerActor.transform.position).normalized;
+
                 if (throwerTrap.IsEnemy(triggerActor)) {
+                    OnProjectileHit?.Invoke(triggerGO);
                     triggerActor.TakeDamage(damage);
-                    triggerActor.Knockback(transform, knockbackForce, knockbackDuration);
+                    triggerActor.Knockback(kbDir, knockbackForce, knockbackDuration);
                     Destroy(gameObject);
                 }
             }
         }
         else if (throwerActor != null) {
             if (triggerActor != null) {
+                Vector2 kbDir = (transform.position - triggerActor.transform.position).normalized;
+
                 if (throwerActor.IsEnemy(triggerActor)) {
+                    OnProjectileHit?.Invoke(triggerGO);
                     triggerActor.TakeDamage(damage);
-                    triggerActor.Knockback(transform, knockbackForce, knockbackDuration);
+                    triggerActor.Knockback(kbDir, knockbackForce, knockbackDuration);
                     Destroy(gameObject);
                 }
             }

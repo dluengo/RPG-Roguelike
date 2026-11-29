@@ -132,7 +132,8 @@ public class TrapController : MonoBehaviour
             }
 
             if (knockbackForce > 0f && knockbackDuration > 0f) {
-                actor.Knockback(transform, knockbackForce, knockbackDuration);
+                Vector2 kbDir = (actor.transform.position - transform.position).normalized;
+                actor.Knockback(kbDir, knockbackForce, knockbackDuration);
             }
         }
     }

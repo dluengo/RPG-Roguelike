@@ -3,14 +3,12 @@ using System;
 using System.Collections;
 using UnityEngine;
 
-
+[RequireComponent(typeof(Animator), typeof(Rigidbody2D), typeof(Collider2D))]
 public abstract class ActorController : MonoBehaviour
 {
     // ---------- Members ----------
     [Header("--- ActorController Settings ---")]
     [SerializeField] protected GameObject m_popupPrefab;
-    [SerializeField] protected MovementBase movement;
-    [SerializeField] protected AttackBase attack;
 
     private Vector2 m_faceDir = Vector2.right;
     public Vector2 faceDir
@@ -37,17 +35,27 @@ public abstract class ActorController : MonoBehaviour
     protected Rigidbody2D rb;
     protected Animator animator;
     protected HealthController health;
+    protected MovementBase movement;
+    protected AttackBase attack;
+
     private bool m_canMove = true;
     protected bool canMove
     {
         get => m_canMove;
         set {
             m_canMove = value;
-            if (!m_canMove) {
-                rb.linearVelocity = Vector2.zero;
-            }
         }
     }
+
+    private bool m_attackEnabled = true;
+    protected bool attackEnabled
+    {
+        get => m_attackEnabled;
+        set {
+            m_attackEnabled = value;
+        }
+    }
+
     protected float m_dmgPopupDuration = 0.3f;
 
     private string m_isMovingAnimParamName = "IsMoving";
@@ -64,7 +72,7 @@ public abstract class ActorController : MonoBehaviour
         }
     }
 
-    private string m_isAttackingAnimParamName = "Attack";
+    private string m_attackAnimParamName = "Attack";
     private bool m_isAttacking = false;
     public bool isAttacking
     {
@@ -72,28 +80,60 @@ public abstract class ActorController : MonoBehaviour
         protected set {
             // We are actually switching and start attacking
             if (m_isAttacking != value && value == true) {
-                animator.SetTrigger(m_isAttackingAnimParamName);
+                animator.SetTrigger(m_attackAnimParamName);
             }
 
             m_isAttacking = value;
         }
     }
 
-    private string m_isShootingAnimParamName = "Shoot";
+    private string m_ShootAnimParamName = "Shoot";
     private bool m_isShooting = false;
     public bool isShooting
     {
         get => m_isShooting;
         protected set {
-            if (value != m_isShooting) {
-                // We are actually switching and start attacking.
-                if (m_isShooting != value && value == true) {
-                    animator.SetTrigger(m_isShootingAnimParamName);
-                }
-
-                // NOTE: Doesn't trigger SetBool() in m_isAttacking
-                m_isShooting = m_isAttacking = value;
+            // We are actually switching and start attacking.
+            if (m_isShooting != value && value == true) {
+                animator.SetTrigger(m_ShootAnimParamName);
             }
+
+            // NOTE: Doesn't trigger SetBool() in m_isAttacking
+            m_isShooting = m_isAttacking = value;
+        }
+    }
+
+    private string m_DeathAnimParamName = "Death";
+    private bool m_isDead = false;
+    public bool isDead
+    {
+        get => m_isDead;
+        protected set {
+            // Check if switching from alive to dead.
+            if (!m_isDead && value) {
+                SetMovementEnable(false);
+                StopMoving();
+                SetAttackEnable(false);
+
+                // Disable Collider so the dead body doesn't interact.
+                GetComponent<Collider2D>().enabled = false;
+
+                // Subtract one from the sorting order so other Actors are
+                // rendered on top of the dead body.
+                GetComponent<SpriteRenderer>().sortingOrder--;
+
+                animator.SetTrigger(m_DeathAnimParamName);
+            }
+            // Switching from dead to alive (respawning maybe)
+            else if (m_isDead && !value) {
+                SetMovementEnable(true);
+                SetAttackEnable(true);
+                GetComponent<Collider2D>().enabled = true;
+                GetComponent<SpriteRenderer>().sortingOrder++;
+                animator.ResetControllerState();
+            }
+
+            m_isDead = value;
         }
     }
 
@@ -104,14 +144,16 @@ public abstract class ActorController : MonoBehaviour
         protected set => m_attackDir = value;
     }
 
-    //[SerializeField] protected AnimationClip idleClip;
-    //[SerializeField] protected AnimationClip deathClip;
-    //private AnimatorOverrideController animOverrideController = null;
-    //private string animDefaultIdleClipName = "Idle-default";
-    //private string animDefaultMoveClipName = "Move-default";
-    //private string animDefaultAttackClipName = "Attack-default";
-    //private string animDefaultShootClipName = "Shoot-default";
-    //private string animDefaultDeathClipName = "Death-default";
+    public float speed
+    {
+        get => movement.speed;
+        set => movement.speed = value;
+    }
+
+    // Check where it is used for a further explanation. Basically we look for
+    // this string in the name of the parent and if it contains "Composite" we
+    // will Destroy it instead of ourselves.
+    private string m_magicWord = "Composite";
 
 
     // ---------- Events ----------
@@ -132,18 +174,17 @@ public abstract class ActorController : MonoBehaviour
         health = GetComponent<HealthController>();
 
         // NOTE: Actors are allowed to not have a MovementBase component, they won't move.
-        //movement = GetComponent<MovementBase>();
+        movement = GetComponent<MovementBase>();
 
         // NOTE: Actors are allowed to not have a AttackBase component, they won't attack.
-        //attack = GetComponent<AttackBase>();
-
-        //AnimatorSetup();
+        attack = GetComponent<AttackBase>();
     }
 
     protected virtual void OnEnable()
     {
         if (health != null) {
             health.OnDamageTaken += DamageTakenHandler;
+            health.OnZeroHP += ZeroHPHandler;
         }
 
         AttackAnimBehaviour[] behavList = animator.GetBehaviours<AttackAnimBehaviour>();
@@ -161,6 +202,7 @@ public abstract class ActorController : MonoBehaviour
     {
         if (health != null) {
             health.OnDamageTaken -= DamageTakenHandler;
+            health.OnZeroHP -= ZeroHPHandler;
         }
 
         foreach (AttackAnimBehaviour behav in animator.GetBehaviours<AttackAnimBehaviour>()) {
@@ -177,41 +219,44 @@ public abstract class ActorController : MonoBehaviour
     // ---------- MOVEMENT ----------
     protected virtual void FixedUpdate()
     {
-        if (canMove) {
-            if (movement != null) {
-                if (movement.speed > 0) {
-                    if (movement.direction.sqrMagnitude > movement.moveThreshold) {
-                        isMoving = true;
-                        rb.linearVelocity = movement.direction * movement.speed;
-                        UpdateDirection();
-                        return;
-                    }
-                    else {
-                        // No movement input.
-                        isMoving = false;
-                        rb.linearVelocity = Vector2.zero;
+        if (!isDead) {
+            if (canMove) {
+                if (movement != null) {
+                    if (movement.speed > 0) {
+                        if (movement.direction.sqrMagnitude > movement.moveThreshold) {
+                            isMoving = true;
+                            rb.linearVelocity = movement.direction * movement.speed;
+                            UpdateDirection();
+                            return;
+                        }
+                        else {
+                            // No movement input.
+                            isMoving = false;
+                            rb.linearVelocity = Vector2.zero;
+                        }
                     }
                 }
-            }
 
-            isMoving = false;
-        }
-        else {
-            // If the actor shouldn't move set it's velocity to zero every frame
-            // so even if something push it it doesn't move.
-            rb.linearVelocity = Vector2.zero;
+                isMoving = false;
+            }
         }
     }
 
 
     // ---------- Public Methods ----------
-
     public void SetMovementEnable(bool value)
     {
-        if (value != canMove) {
-            //Debug.Log($"obj {name} switching canMove to {value}");
-        }
         canMove = value;
+    }
+
+    public void SetAttackEnable(bool value)
+    {
+        attackEnabled = value;
+    }
+
+    public void StopMoving()
+    {
+        rb.linearVelocity = Vector2.zero;
     }
 
     public void Attack()
@@ -221,14 +266,16 @@ public abstract class ActorController : MonoBehaviour
 
     public void Attack(Vector2 direction)
     {
-        attackDir = direction.normalized;
-        faceDir = attackDir;
-        
-        if (attack is RangeAttack) {
-            isShooting = true;
-        }
-        else {
-            isAttacking = true;
+        if (attackEnabled) {
+            attackDir = direction.normalized;
+            faceDir = attackDir;
+
+            if (attack is RangeAttack) {
+                isShooting = true;
+            }
+            else {
+                isAttacking = true;
+            }
         }
     }
 
@@ -239,9 +286,14 @@ public abstract class ActorController : MonoBehaviour
         }
     }
 
-    public void Knockback(Transform origin, float force, float duration)
+    public void Knockback(Vector2 direction, float force, float duration)
     {
-        StartCoroutine(KnockbackCR(origin, force, duration));
+        // NOTE: A knockback is an external force applied to the actor. It may
+        // have canMove set to false, but a knockback can still move it.
+        if (force > 0 && duration > 0) {
+            rb.linearVelocity = direction.normalized * force;
+            Stun(duration);
+        }
     }
 
     public bool IsEnemy(ActorController actor)
@@ -251,13 +303,10 @@ public abstract class ActorController : MonoBehaviour
 
 
     // ---------- Helper Methods ----------
-
     private void UpdateDirection()
     {
         if (movement.direction.sqrMagnitude > movement.moveThreshold) {
             faceDir = movement.direction.normalized;
-
-            CheckAndFlipDir();
         }
     }
 
@@ -271,55 +320,21 @@ public abstract class ActorController : MonoBehaviour
         }
     }
 
-    //private void ConfigureAttack(AnimationClip attackAnimClip, string currClipName)
-    //{
-    //    if (animOverrideController != null) {
-    //        animOverrideController[currClipName] = attackAnimClip;
-    //        currentAttackAnimClipName = attackAnimClip.name;
-    //    }
-    //}
-
-    //private void AnimatorSetup()
-    //{
-    //    if (animator != null) {
-    //        animOverrideController = new AnimatorOverrideController(animator.runtimeAnimatorController);
-    //        animator.runtimeAnimatorController = animOverrideController;
-
-    //        if (idleClip != null) {
-    //            animOverrideController[animDefaultIdleClipName] = idleClip;
-    //        }
-
-    //        if (movement != null && movement.animationClip != null) {
-    //            animOverrideController[animDefaultMoveClipName] = movement.animationClip;
-    //        }
-
-    //        if (attack != null) {
-    //            if (attack is MeleeAttack && attack.animationClip != null) {
-    //                animOverrideController[animDefaultAttackClipName] = attack.animationClip;
-    //            }
-    //            else if (attack is RangeAttack && attack.animationClip != null) {
-    //                animOverrideController[animDefaultShootClipName] = attack.animationClip;
-    //            }
-    //        }
-
-    //        if (deathClip != null) {
-    //            animOverrideController[animDefaultDeathClipName] = deathClip;
-    //        }
-    //    }
-    //}
+    private void Stun(float duration)
+    {
+        StartCoroutine(StunCR(duration));
+    }
 
 
     // ---------- Coroutines ----------
-    private IEnumerator KnockbackCR(Transform origin, float force, float duration)
+    private IEnumerator StunCR(float duration)
     {
         canMove = false;
-
-        Vector2 knockbackDir = (transform.position - origin.position).normalized;
-        rb.linearVelocity = knockbackDir * force;
+        attackEnabled = false;
 
         yield return new WaitForSeconds(duration);
 
-        rb.linearVelocity = Vector2.zero;
+        attackEnabled = true;
         canMove = true;
     }
 
@@ -339,15 +354,34 @@ public abstract class ActorController : MonoBehaviour
 
     private void DamageTakenHandler(int damage)
     {
-        //animator.SetTrigger("TurnRed");
+        if (m_popupPrefab != null) {
+            GameObject popupGO = Instantiate(m_popupPrefab, transform.position, Quaternion.identity);
+            if (popupGO != null) {
 
-        GameObject popupGO = Instantiate(m_popupPrefab, transform.position, Quaternion.identity);
-        if (popupGO != null) {
-
-            PopupController popup = popupGO.GetComponent<PopupController>();
-            if (popup != null) {
-                popup.Setup(m_dmgPopupDuration, damage.ToString());
+                PopupController popup = popupGO.GetComponent<PopupController>();
+                if (popup != null) {
+                    popup.Setup(m_dmgPopupDuration, damage.ToString());
+                }
             }
+        }
+    }
+
+    protected virtual void ZeroHPHandler()
+    {
+        isDead = true;
+
+        // Note: An actor may be in a Composite Hierarchy, where its parent acts
+        // as a container of possibly many other parts (hp bar, buff/debuff
+        // indicators, etc). If that's the case we check the name of the parent,
+        // if it contains the magic word then we assume we are in such scenario
+        // and we Destroy the parent. Otherwise just Destroy itself.
+        Transform parent = transform.parent;
+        float delay = 2;
+        if (parent.name.Contains(m_magicWord)) {
+            Destroy(parent.gameObject, delay);
+        }
+        else {
+            Destroy(gameObject, delay);
         }
     }
 }

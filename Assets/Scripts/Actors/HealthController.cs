@@ -5,21 +5,27 @@ using UnityEngine;
 public class HealthController : MonoBehaviour
 {
     // ---------- Members ----------
-    [SerializeField] private int m_currentHealth;
+    [SerializeField] protected int m_currentHealth;
     public int currentHealth
     {
         get => m_currentHealth;
-        private set {
+        protected set {
             int newHealth = Mathf.Clamp(value, 0, maxHealth);
             if (newHealth != m_currentHealth) {
                 int damage = m_currentHealth - newHealth;
 
                 m_currentHealth = newHealth;
-                OnDamageTaken?.Invoke(damage);
+
+                // Trigger event only when taking positive damage.
+                if (damage > 0) {
+                    OnDamageTaken?.Invoke(damage);
+                }
             }
 
             if (m_currentHealth <= 0) {
-                Destroy(gameObject);
+                //Destroy(gameObject);
+
+                OnZeroHP?.Invoke();
             }
         }
     }
@@ -36,15 +42,11 @@ public class HealthController : MonoBehaviour
 
     // ---------- Events ----------
     public event Action<int> OnDamageTaken;
+    public event Action OnZeroHP;
 
 
 
     // ---------- Unity Methods ----------
-    private void Awake()
-    {
-        // NOTE: Do not trigger events.
-        m_currentHealth = m_maxHealth;
-    }
 
 
     // ---------- Public Methods ----------

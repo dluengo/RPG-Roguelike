@@ -1,6 +1,3 @@
-using System;
-using System.Reflection.Metadata.Ecma335;
-using Unity.VisualScripting;
 using UnityEngine;
 
 public class Chase : MovementBase
@@ -13,6 +10,17 @@ public class Chase : MovementBase
 
 
     // ---------- Unity Methods ---------- 
+    protected override void Awake()
+    {
+        base.Awake();
+
+        // NOTE: Bit of a trick to avoid having to set target here
+        // if this component turns to be part of an EnemyController.
+        if (target == null && actor is EnemyController) {
+            target = (actor as EnemyController).target;
+        }
+    }
+
     protected virtual void Update()
     {
         Vector2 dir = target.position - transform.position;

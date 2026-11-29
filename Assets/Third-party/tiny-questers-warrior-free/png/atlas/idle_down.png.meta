@@ -63,7 +63,7 @@ TextureImporter:
   spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 16
+  spritePixelsToUnits: 24
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -125,10 +125,10 @@ TextureImporter:
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 011f50747a98eae70800000000000000
-      internalID: 9128384846270689552
+      spriteID: 7f8ade1e210506244a0e127d364bd7de
+      internalID: 1123608334
       vertices: []
       indices: 
       edges: []
@@ -147,10 +147,10 @@ TextureImporter:
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 727ac569c8f7eb3c0800000000000000
-      internalID: -4341892748943775961
+      spriteID: 26f89d2a051f6e948a089039c8fc2255
+      internalID: 206995982
       vertices: []
       indices: 
       edges: []
@@ -169,10 +169,10 @@ TextureImporter:
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 2eddca7933150eb30800000000000000
-      internalID: 4314537725050805730
+      spriteID: aed65e05eadf2224590d7ef0ef4a5e57
+      internalID: -512191285
       vertices: []
       indices: 
       edges: []
@@ -191,10 +191,10 @@ TextureImporter:
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 2d4eb52fbb7601860800000000000000
-      internalID: 7498607436494529746
+      spriteID: 2c2a752b2e62f8646b41627c1490a854
+      internalID: -268874281
       vertices: []
       indices: 
       edges: []
@@ -213,10 +213,10 @@ TextureImporter:
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 922c248801bf6ce10800000000000000
-      internalID: 2217735914950672937
+      spriteID: 166624e6c24ce6f428ea7e6323b42a3b
+      internalID: 1115486129
       vertices: []
       indices: 
       edges: []
@@ -237,11 +237,11 @@ TextureImporter:
       - key: SpriteEditor.SliceSettings
         value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":64.0,"y":49.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":1,"keepEmptyRects":false,"isAlternate":false}'
     nameFileIdTable:
-      idle_down_0: 9128384846270689552
-      idle_down_1: -4341892748943775961
-      idle_down_2: 4314537725050805730
-      idle_down_3: 7498607436494529746
-      idle_down_4: 2217735914950672937
+      idle_down_0: 1123608334
+      idle_down_1: 206995982
+      idle_down_2: -512191285
+      idle_down_3: -268874281
+      idle_down_4: 1115486129
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

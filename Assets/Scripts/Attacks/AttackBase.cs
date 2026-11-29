@@ -8,13 +8,7 @@ public abstract class AttackBase : MonoBehaviour
 {
     // ---------- Members ----------
     [Header("--- AttackBase Settings ---")]
-    //[SerializeField] protected AnimationClip m_animationClip;
-    //public AnimationClip animationClip
-    //{
-    //    get => m_animationClip;
-    //    protected set => m_animationClip = value;
-    //}
-    [SerializeField] protected int m_damage;
+    [SerializeField] protected int m_damage = 1;
     public int damage
     {
         get => m_damage;
@@ -28,13 +22,26 @@ public abstract class AttackBase : MonoBehaviour
         protected set => m_cooldown = value;
     }
 
-    [SerializeField] protected float m_range;
+    [SerializeField] protected float m_range = 1;
     public float range
     {
         get => m_range;
         protected set => m_range = value;
     }
 
+    [SerializeField] protected float m_knockbackForce = 15;
+    public float knockbackForce
+    {
+        get => m_knockbackForce;
+        protected set => m_knockbackForce = value;
+    }
+
+    [SerializeField] protected float m_knockbackDuration = 0.1f;
+    public float knockbackDuration
+    {
+        get => m_knockbackDuration;
+        protected set => m_knockbackDuration = value;
+    }
 
     protected bool m_onCooldown = false;
     public bool onCooldown
@@ -45,13 +52,12 @@ public abstract class AttackBase : MonoBehaviour
 
     protected ActorController actor;
 
-    protected float knockbackForce = 15;
-    protected float knockbackDuration = 0.1f;
-
     protected Transform target = null;
 
 
     // ---------- Events ---------- 
+    // NOTE: Please read the note further down.
+    public event Action<GameObject> OnAttackHit;
     public event Action OnAttackEnd;
 
 
@@ -60,8 +66,6 @@ public abstract class AttackBase : MonoBehaviour
     {
         actor = GetComponent<ActorController>();
         Debug.Assert(actor != null, $"object {name} doesn't have an ActorController component");
-
-        //Debug.Assert(animationClip != null, $"object {name} doesn't have an AnimationClip component");
     }
 
     protected virtual void OnEnable()
@@ -91,7 +95,6 @@ public abstract class AttackBase : MonoBehaviour
     public virtual bool StartAttack(Vector2 direction)
     {
         if (!actor.isAttacking && !onCooldown) {
-            //Debug.Log($"obj {name} starts attacking in direction {direction}, frame {Time.frameCount}");
             actor.Attack(direction.normalized);
 
             StartCoroutine(AttackCooldownCR(cooldown));
@@ -112,9 +115,19 @@ public abstract class AttackBase : MonoBehaviour
 
     public virtual void EndAttack()
     {
-        //Debug.Log($"obj {name} ends attack, frame {Time.frameCount}");
         target = null;
         OnAttackEnd?.Invoke();
+    }
+
+
+    // ---------- Protected Methods ----------
+    // NOTE: This method MUST be called from child classes when they detect
+    // by their own means that a hit actually happened. C# doesn't allow for
+    // child classes to Invoke parent's events so we have to create this
+    // wrapper and force children to use it.
+    protected virtual void RaiseEventsOnHit(GameObject hit)
+    {
+        OnAttackHit?.Invoke(hit);
     }
 
 

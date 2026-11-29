@@ -1,17 +1,16 @@
 using UnityEngine;
 using UnityEngine.UIElements;
 
-public abstract class EnemyController : ActorController
+public class EnemyController : ActorController
 {
     // ---------- Members ---------- 
     [Header("--- EnemyController Settings ---")]
-    [SerializeField] protected Transform target;
-    //[SerializeField] protected float m_rangeStartAttacking;
-    //public float rangeStartAttacking
-    //{
-    //    get => m_rangeStartAttacking;
-    //    set => m_rangeStartAttacking = value;
-    //}
+    [SerializeField] protected Transform m_target;
+    public Transform target
+    {
+        get => m_target;
+        protected set => m_target = value;
+    }
 
     protected float distanceToTarget
     {
@@ -37,7 +36,10 @@ public abstract class EnemyController : ActorController
 
     // NOTE: Children of this class SHOULD implement the logic of the specific
     // enemy in this method. 
-    protected abstract void Update();
+    protected virtual void Update()
+    {
+        // Do nothing.
+    }
 
 
     // ---------- Gizmos ---------- 

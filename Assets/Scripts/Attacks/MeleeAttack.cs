@@ -6,6 +6,12 @@ public class MeleeAttack : AttackBase
 {
     // ---------- Members ----------
     [SerializeField] protected Collider2D hitArea;
+    [SerializeField] protected float m_moveWhileAttacking = 0f;
+    public float moveWhileAttacking
+    {
+        get => m_moveWhileAttacking;
+        protected set => m_moveWhileAttacking = Mathf.Clamp01(value);
+    }
 
 
     // ---------- Unity Methods ----------
@@ -25,7 +31,14 @@ public class MeleeAttack : AttackBase
     public override bool StartAttack(Vector2 direction)
     {
         if (base.StartAttack(direction)) {
-            actor.SetMovementEnable(false);
+            if (moveWhileAttacking == 0) {
+                actor.SetMovementEnable(false);
+                actor.StopMoving();
+            }
+            else {
+                actor.speed *= moveWhileAttacking;
+            }
+            
             return true;
         }
 
@@ -47,7 +60,9 @@ public class MeleeAttack : AttackBase
         foreach (RaycastHit2D hit in hits) {
             ActorController actorHit = hit.transform.GetComponent<ActorController>();
             if (actorHit) {
+                RaiseEventsOnHit(actorHit.gameObject);
                 actorHit.TakeDamage(damage);
+                actorHit.Knockback(transform.position, knockbackForce, knockbackDuration);
             }
             else {
                 Debug.LogWarning($"{name}: TryHit(): object hit {actorHit.name} doesn't have ActorController");
@@ -57,7 +72,12 @@ public class MeleeAttack : AttackBase
 
     public override void EndAttack()
     {
-        actor.SetMovementEnable(true);
+        if (moveWhileAttacking == 0) {
+            actor.SetMovementEnable(true);
+        }
+        else {
+            actor.speed /= moveWhileAttacking;
+        }
 
         base.EndAttack();
     }

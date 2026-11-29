@@ -32,6 +32,7 @@ public class RangeAttack : AttackBase
         bool canAttack = base.StartAttack(direction);
         if (canAttack) {
             actor.SetMovementEnable(false);
+            actor.StopMoving();
         }
 
         return canAttack;
@@ -68,5 +69,15 @@ public class RangeAttack : AttackBase
             projectileSpeed,
             knockbackForce,
             knockbackDuration);
+
+        newProjectile.OnProjectileHit += ProjectileHitHandler;
     }
+
+
+    // ---------- Event Handlers ----------
+    protected virtual void ProjectileHitHandler(GameObject hit)
+    {
+        RaiseEventsOnHit(hit);
+    }
+
 }
