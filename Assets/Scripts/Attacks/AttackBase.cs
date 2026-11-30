@@ -54,6 +54,13 @@ public abstract class AttackBase : MonoBehaviour
 
     protected Transform target = null;
 
+    // NOTE: We use blend trees in the animator state machine. When using this
+    // tool, if different animation clips inside the tree use the same animation
+    // event callback (i.e. MeleeAttack uses TryHit()), it will be called more
+    // once depending on how many animations calling the event are blended.
+    // To avoid this behaviour we use this bool as a guard.
+    private bool animEventConsumed = false;
+
 
     // ---------- Events ---------- 
     // NOTE: Please read the note further down.
@@ -95,6 +102,7 @@ public abstract class AttackBase : MonoBehaviour
     public virtual bool StartAttack(Vector2 direction)
     {
         if (!actor.isAttacking && !onCooldown) {
+            animEventConsumed = false;
             actor.Attack(direction.normalized);
 
             StartCoroutine(AttackCooldownCR(cooldown));
@@ -110,6 +118,7 @@ public abstract class AttackBase : MonoBehaviour
         Vector2 attackDir = (target.position - transform.position).normalized;
         bool canAttack = StartAttack(attackDir);
         this.target = canAttack ? target : null;
+
         return canAttack;
     }
 
@@ -128,6 +137,16 @@ public abstract class AttackBase : MonoBehaviour
     protected virtual void RaiseEventsOnHit(GameObject hit)
     {
         OnAttackHit?.Invoke(hit);
+    }
+
+    protected bool ConsumeAnimationEvent()
+    {
+        if (animEventConsumed) {
+            return false;
+        }
+
+        animEventConsumed = true;
+        return true;
     }
 
 

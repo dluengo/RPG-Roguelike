@@ -48,6 +48,10 @@ public class RangeAttack : AttackBase
     // ---------- Animation Event Method ---------- 
     public virtual void ShootProjectile()
     {
+        if (!ConsumeAnimationEvent()) {
+            return;
+        }
+
         Vector2 projectileDir = target != null ?
             (target.position - spawnPoint.position).normalized :
             actor.faceDir;

@@ -15,8 +15,18 @@ public class EnemyController : ActorController
     protected float distanceToTarget
     {
         get {
-            Collider2D targetCollider = target.GetComponent<Collider2D>();
-            return Vector2.Distance(targetCollider.ClosestPoint(transform.position), transform.position);
+            //Collider2D targetCollider = target.GetComponent<Collider2D>();
+            //return Vector2.Distance(targetCollider.ClosestPoint(transform.position), transform.position);
+            return Vector2.Distance(target.transform.position, transform.position);
+        }
+    }
+
+    protected Vector2 dirToTarget
+    {
+        get {
+            //Collider2D targetCollider = target.GetComponent<Collider2D>();
+            //return Vector2.Distance(targetCollider.ClosestPoint(transform.position), transform.position);
+            return (target.position - transform.position).normalized;
         }
     }
 
@@ -35,10 +45,16 @@ public class EnemyController : ActorController
     }
 
     // NOTE: Children of this class SHOULD implement the logic of the specific
-    // enemy in this method. 
+    // enemy in this method. By default enemies move with the logic implemented
+    // in their move module and here we check if an enemy (the enemy of my enemy...
+    // is actually the player) is in range and attack them if so.
     protected virtual void Update()
     {
-        // Do nothing.
+        if (attack != null) {
+            if (distanceToTarget <= attack.range /*&& !isAttacking && !attack.onCooldown*/) {
+                attack.StartAttack(target);
+            }
+        }
     }
 
 

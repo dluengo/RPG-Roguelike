@@ -203,7 +203,7 @@ MonoBehaviour:
   m_enemyLayers:
     serializedVersion: 2
     m_Bits: 64
-  target: {fileID: 0}
+  m_target: {fileID: 0}
 --- !u!114 &6307855155177145640
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -609,7 +609,7 @@ CapsuleCollider2D:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5950575080946574243}
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 3
   m_Density: 1
   m_Material: {fileID: 0}

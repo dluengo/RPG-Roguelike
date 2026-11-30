@@ -4,13 +4,32 @@ public class KeepDistance : MovementBase
 {
     // ---------- Members ----------
     [Header("--- KeepDistance Settings ---")]
-    [SerializeField] protected float minDistance = 5f;
-    [SerializeField] protected float maxDistance = 10f;
+    [SerializeField] protected float m_minDistance = 3;
+    public float minDistance
+    {
+        get => m_minDistance;
+        protected set => m_minDistance = value;
+    }
+
+    [SerializeField] protected float m_maxDistance = 4;
+    public float maxDistance
+    {
+        get => m_maxDistance;
+        protected set => m_maxDistance = value;
+    }
 
     [HideInInspector] public Transform target;
 
 
     // ---------- Unity Methods ----------
+    protected override void OnValidate()
+    {
+        base.OnValidate();
+
+        minDistance = m_minDistance;
+        maxDistance = m_maxDistance;
+    }
+
     protected void Start()
     {
         Debug.Assert(target != null, $"object {name} doesn't have a target assigned");

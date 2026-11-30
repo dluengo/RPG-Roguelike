@@ -18,8 +18,19 @@ public class HPBarUI : UIBase
         m_hpBar = GetComponent<Slider>();
         Debug.Assert(m_hpBar != null, $"obj {name}: Missing required component Slider");
 
-        m_hpController = target.GetComponent<HealthController>();
-        Debug.Assert(m_hpController != null, $"obj {name}: Target is missing HealthController component");
+        if (target != null) {
+            m_hpController = target.GetComponent<HealthController>();
+            Debug.Assert(m_hpController != null, $"obj {name}: Target is missing HealthController component");
+        }
+        else {
+            // If target is not specified look for a HealthController component
+            // in the siblings of the grandparent. NOTE: This is the scenario with
+            // Enemy Composites.
+            if (transform.parent.parent != null) {
+                m_hpController = transform.parent.parent.GetComponentInChildren<HealthController>();
+            }
+        }
+        
     }
 
     protected virtual void OnEnable()

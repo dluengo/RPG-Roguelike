@@ -47,6 +47,10 @@ public class MeleeAttack : AttackBase
 
     public virtual void TryHit()
     {
+        if (!ConsumeAnimationEvent()) {
+            return;
+        }
+
         List<RaycastHit2D> hits = new List<RaycastHit2D>();
         ContactFilter2D filter = new ContactFilter2D();
         filter.layerMask = actor.enemyLayers;
@@ -66,9 +70,9 @@ public class MeleeAttack : AttackBase
                 Vector2 kbDir = (actorHit.transform.position - transform.position).normalized;
                 actorHit.Knockback(kbDir, knockbackForce, knockbackDuration);
             }
-            else {
-                Debug.LogWarning($"{name}: TryHit(): object hit {hit.transform.name} doesn't have ActorController");
-            }
+            //else {
+            //    Debug.LogWarning($"{name}: TryHit(): object hit {hit.transform.name} doesn't have ActorController");
+            //}
         }
     }
 

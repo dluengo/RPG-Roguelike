@@ -32,12 +32,9 @@ public abstract class MovementBase : MonoBehaviour
         Debug.Assert(actor != null, $"object {name} doesn't have an ActorController component");
     }
 
-    protected void OnValidate()
+    protected virtual void OnValidate()
     {
         speed = m_speed;
         moveThreshold = m_moveThreshold;
     }
-
-
-    // ---------- Public Methods ----------
 }
