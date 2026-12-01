@@ -539,7 +539,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1148dbfa051cbc942903878aaf565b98, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  m_target: {fileID: 0}
+  m_target: {fileID: 5964591800820989450}
   m_offset: {x: 0.09, y: 0.55, z: 0}
 --- !u!1 &7638663094282088104
 GameObject:
@@ -671,7 +671,7 @@ Transform:
   m_GameObject: {fileID: 8971443596512478778}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 1.5822896, y: 1.2090316, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -715,7 +715,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0.016, y: 0.54}
+  m_AnchoredPosition: {x: -3.242, y: 0.321}
   m_SizeDelta: {x: 1, y: 0.1}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!223 &4218700041669848443

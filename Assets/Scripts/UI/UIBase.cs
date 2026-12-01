@@ -23,4 +23,10 @@ public abstract class UIBase : MonoBehaviour
             transform.position = target.transform.position + m_offset;
         }
     }
+
+    // ---------- Public Methods ----------
+    protected virtual void Show(bool show)
+    {
+        gameObject.SetActive(show);
+    }
 }

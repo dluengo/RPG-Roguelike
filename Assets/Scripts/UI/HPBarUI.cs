@@ -28,19 +28,33 @@ public class HPBarUI : UIBase
             // Enemy Composites.
             if (transform.parent.parent != null) {
                 m_hpController = transform.parent.parent.GetComponentInChildren<HealthController>();
+                Debug.Assert(m_hpController != null, $"obj {name}: Target is missing and couldn't find a HealthController in the siblings of the grandparent");
             }
         }
-        
     }
 
     protected virtual void OnEnable()
     {
         m_hpController.OnDamageTaken += DamageTakenHandler;
+
+        if (target != null) {
+            ActorController actor = target.GetComponent<ActorController>();
+            if (actor != null) {
+                actor.OnActorDeath += ActorDeathHandler;
+            }
+        }
     }
 
     protected virtual void OnDisable()
     {
         m_hpController.OnDamageTaken -= DamageTakenHandler;
+
+        if (target != null) {
+            ActorController actor = target.GetComponent<ActorController>();
+            if (actor != null) {
+                actor.OnActorDeath -= ActorDeathHandler;
+            }
+        }
     }
 
     protected virtual void Start()
@@ -54,5 +68,12 @@ public class HPBarUI : UIBase
     protected virtual void DamageTakenHandler(int damage)
     {
         m_hpBar.value = m_hpController.currentHealth;
+    }
+
+    protected virtual void ActorDeathHandler()
+    {
+        // NOTE: Right now the HP bar won't show up ever again.
+        // Actors don't respawn.
+        Show(false);
     }
 }

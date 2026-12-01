@@ -126,6 +126,9 @@ public abstract class ActorController : MonoBehaviour
                 // rendered on top of the dead body.
                 GetComponent<SpriteRenderer>().sortingOrder--;
 
+                // Invoke the event. NOTE: called BEFORE the animation.
+                OnActorDeath?.Invoke();
+
                 animator.SetTrigger(m_DeathAnimParamName);
             }
             // Switching from dead to alive (respawning maybe)
@@ -162,6 +165,7 @@ public abstract class ActorController : MonoBehaviour
 
     // ---------- Events ----------
     public event Action OnAttackAnimationEnd;
+    public event Action OnActorDeath;
 
 
     // ---------- Unity Methods ----------
