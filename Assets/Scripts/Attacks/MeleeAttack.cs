@@ -68,11 +68,7 @@ public class MeleeAttack : AttackBase
                 actorHit.TakeDamage(damage);
 
                 Vector2 kbDir = (actorHit.transform.position - transform.position).normalized;
-                actorHit.Knockback(kbDir, knockbackForce, knockbackDuration);
             }
-            //else {
-            //    Debug.LogWarning($"{name}: TryHit(): object hit {hit.transform.name} doesn't have ActorController");
-            //}
         }
     }
 

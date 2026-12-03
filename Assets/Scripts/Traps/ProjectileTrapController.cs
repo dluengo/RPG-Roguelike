@@ -41,8 +41,6 @@ public class ProjectileTrapController : TrapController
             m_projAngleOffset,
             gameObject,
             damage,
-            projectileSpeed,
-            knockbackForce,
-            knockbackDuration);
+            projectileSpeed);
     }
 }

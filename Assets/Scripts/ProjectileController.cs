@@ -7,11 +7,8 @@ public class ProjectileController : MonoBehaviour
 {
     // ---------- Members ----------
     [Header("--- ProjectileController Settings ---")]
-    [SerializeField] protected LayerMask damageLayers;
     [SerializeField] protected int damage;
     [SerializeField] protected float speed;
-    [SerializeField] protected float knockbackForce;
-    [SerializeField] protected float knockbackDuration;
     [SerializeField] protected float lifeSpawn = 2f;
     [SerializeField] protected float rotationOffset;
 
@@ -53,7 +50,6 @@ public class ProjectileController : MonoBehaviour
                 if (throwerTrap.IsEnemy(triggerActor)) {
                     OnProjectileHit?.Invoke(triggerGO);
                     triggerActor.TakeDamage(damage);
-                    triggerActor.Knockback(kbDir, knockbackForce, knockbackDuration);
                     Destroy(gameObject);
                 }
             }
@@ -65,7 +61,6 @@ public class ProjectileController : MonoBehaviour
                 if (throwerActor.IsEnemy(triggerActor)) {
                     OnProjectileHit?.Invoke(triggerGO);
                     triggerActor.TakeDamage(damage);
-                    triggerActor.Knockback(kbDir, knockbackForce, knockbackDuration);
                     Destroy(gameObject);
                 }
             }
@@ -83,9 +78,7 @@ public class ProjectileController : MonoBehaviour
         float rotationOffset,
         GameObject thrower,
         int damage = 1,
-        float speed = 10,
-        float knockbackForce = 0,
-        float knockbackDuration = 0)
+        float speed = 10)
     {
         float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
         angle += rotationOffset;
@@ -99,8 +92,6 @@ public class ProjectileController : MonoBehaviour
         newProjectile.speed = speed;
         newProjectile.throwerGO = thrower;
         newProjectile.damage = damage;
-        newProjectile.knockbackForce = knockbackForce;
-        newProjectile.knockbackDuration = knockbackDuration;
 
         Rigidbody2D rb = newProjectile.GetComponent<Rigidbody2D>();
         rb.linearVelocity = newProjectile.direction * speed;

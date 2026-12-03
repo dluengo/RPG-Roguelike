@@ -29,20 +29,6 @@ public abstract class AttackBase : MonoBehaviour
         protected set => m_range = value;
     }
 
-    [SerializeField] protected float m_knockbackForce = 15;
-    public float knockbackForce
-    {
-        get => m_knockbackForce;
-        protected set => m_knockbackForce = value;
-    }
-
-    [SerializeField] protected float m_knockbackDuration = 0.1f;
-    public float knockbackDuration
-    {
-        get => m_knockbackDuration;
-        protected set => m_knockbackDuration = value;
-    }
-
     protected bool m_onCooldown = false;
     public bool onCooldown
     {

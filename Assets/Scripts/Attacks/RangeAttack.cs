@@ -70,9 +70,7 @@ public class RangeAttack : AttackBase
             rotationOffset,
             actor.gameObject,
             damage,
-            projectileSpeed,
-            knockbackForce,
-            knockbackDuration);
+            projectileSpeed);
 
         newProjectile.OnProjectileHit += ProjectileHitHandler;
     }

@@ -157,6 +157,9 @@ public abstract class ActorController : MonoBehaviour
         set => movement.speed = value;
     }
 
+    protected EffectBase[] m_effects;
+
+
     // Check where it is used for a further explanation. Basically we look for
     // this string in the name of the parent and if it contains "Composite" we
     // will Destroy it instead of ourselves.
@@ -166,6 +169,7 @@ public abstract class ActorController : MonoBehaviour
     // ---------- Events ----------
     public event Action OnAttackAnimationEnd;
     public event Action OnActorDeath;
+    public event Action<GameObject> OnAttackHit;
 
 
     // ---------- Unity Methods ----------
@@ -186,6 +190,9 @@ public abstract class ActorController : MonoBehaviour
 
         // NOTE: Actors are allowed to not have a AttackBase component, they won't attack.
         attack = GetComponent<AttackBase>();
+
+        // NOTE: Actors may not have any EffectBase component, they won't apply any effects.
+        m_effects = GetComponents<EffectBase>();
     }
 
     protected virtual void OnEnable()
@@ -204,6 +211,10 @@ public abstract class ActorController : MonoBehaviour
         else {
             Debug.LogWarning($"obj {name}: No AttackAnimBehaviours in Animator Controller");
         }
+
+        if (attack != null) {
+            attack.OnAttackHit += AttackHitHandler;
+        }
     }
 
     protected virtual void OnDisable()
@@ -215,6 +226,10 @@ public abstract class ActorController : MonoBehaviour
 
         foreach (AttackAnimBehaviour behav in animator.GetBehaviours<AttackAnimBehaviour>()) {
             behav.OnAttackAnimEnd -= AttackAnimEndHandler;
+        }
+
+        if (attack != null) {
+            attack.OnAttackHit -= AttackHitHandler;
         }
     }
 
@@ -294,7 +309,7 @@ public abstract class ActorController : MonoBehaviour
         }
     }
 
-    public void Knockback(Vector2 direction, float force, float duration)
+    public bool Knockback(Vector2 direction, float force, float duration)
     {
         // NOTE: A knockback is an external force applied to the actor. It may
         // have canMove set to false, but a knockback can still move it.
@@ -302,7 +317,10 @@ public abstract class ActorController : MonoBehaviour
             rb.linearVelocity = direction.normalized * force;
             //Stun(duration);
             StartCoroutine(KnockbackCR(duration));
+            return true;
         }
+
+        return false;
     }
 
     public bool IsEnemy(ActorController actor)
@@ -399,5 +417,14 @@ public abstract class ActorController : MonoBehaviour
         else {
             Destroy(gameObject, delay);
         }
+    }
+
+    protected virtual void AttackHitHandler(GameObject target)
+    {
+        foreach (OnHitEffect effect in m_effects) {
+            effect.Apply(target);
+        }
+
+        OnAttackHit?.Invoke(target);
     }
 }

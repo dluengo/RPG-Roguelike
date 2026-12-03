@@ -3630,11 +3630,11 @@ PrefabInstance:
       objectReference: {fileID: 1857251152}
     - target: {fileID: 3663861514265087772, guid: 6683da4ad93fffc4e85ea053d2891f28, type: 3}
       propertyPath: m_AnchorMax.x
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3663861514265087772, guid: 6683da4ad93fffc4e85ea053d2891f28, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5651781791857180407, guid: 6683da4ad93fffc4e85ea053d2891f28, type: 3}
       propertyPath: m_Name
@@ -3642,7 +3642,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5651781791857180407, guid: 6683da4ad93fffc4e85ea053d2891f28, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6459871702795774630, guid: 6683da4ad93fffc4e85ea053d2891f28, type: 3}
       propertyPath: m_LocalPosition.x
@@ -4716,7 +4716,8 @@ GameObject:
   - component: {fileID: 1857251156}
   - component: {fileID: 1857251157}
   - component: {fileID: 1857251155}
-  - component: {fileID: 1857251158}
+  - component: {fileID: 1857251159}
+  - component: {fileID: 1857251160}
   m_Layer: 6
   m_Name: Player
   m_TagString: Player
@@ -4961,7 +4962,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HealthController
   m_currentHealth: 100
   m_maxHealth: 100
---- !u!114 &1857251158
+--- !u!114 &1857251159
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1857251147}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8df0109a6cde8754dbb5a98bc911de3a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Knockback
+  m_force: 10
+  m_duration: 0.1
+--- !u!114 &1857251160
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -4976,8 +4991,6 @@ MonoBehaviour:
   m_damage: 1
   m_cooldown: 0
   m_range: 1
-  m_knockbackForce: 15
-  m_knockbackDuration: 0.1
   m_projectileSpeed: 10
   projectilePrefab: {fileID: 6926534685508259164, guid: 0b92e64bc6400f04f85edeb0233ac160, type: 3}
   spawnPoint: {fileID: 1321947076}
@@ -6099,11 +6112,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1008290791340157249, guid: 7cc9e8d11467e604bbcb42397d0356c0, type: 3}
       propertyPath: m_AnchorMax.x
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1008290791340157249, guid: 7cc9e8d11467e604bbcb42397d0356c0, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6596595554769282360, guid: 7cc9e8d11467e604bbcb42397d0356c0, type: 3}
       propertyPath: m_target
@@ -6152,6 +6165,10 @@ PrefabInstance:
     - target: {fileID: 8971443596512478778, guid: 7cc9e8d11467e604bbcb42397d0356c0, type: 3}
       propertyPath: m_Name
       value: Vampire Composite
+      objectReference: {fileID: 0}
+    - target: {fileID: 8971443596512478778, guid: 7cc9e8d11467e604bbcb42397d0356c0, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
