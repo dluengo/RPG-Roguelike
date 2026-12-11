@@ -144,6 +144,22 @@ public abstract class ActorController : MonoBehaviour
         }
     }
 
+    private string m_DamageAnimParamName = "Damage";
+    private bool m_isTakingDamage = false;
+    public bool isTakingDamage
+    {
+        get => m_isTakingDamage;
+        protected set {
+            // We are actually switching and start taking damage.
+            if (m_isTakingDamage != value && value == true) {
+                animator.SetTrigger(m_DamageAnimParamName);
+            }
+
+            m_isTakingDamage = value;
+        }
+    }
+
+
     private Vector2 m_attackDir = Vector2.right;
     public Vector2 attackDir
     {
@@ -202,14 +218,19 @@ public abstract class ActorController : MonoBehaviour
             health.OnZeroHP += ZeroHPHandler;
         }
 
-        AttackAnimBehaviour[] behavList = animator.GetBehaviours<AttackAnimBehaviour>();
-        if (behavList.Length > 0) {
-            foreach (AttackAnimBehaviour behav in behavList) {
-                behav.OnAttackAnimEnd += AttackAnimEndHandler;
+        StateMachineBehaviour[] behavList = animator.GetBehaviours<StateMachineBehaviour>();
+        foreach (StateMachineBehaviour behav in behavList) {
+
+            if (behav is AttackAnimBehaviour) {
+                AttackAnimBehaviour attackBehav = behav as AttackAnimBehaviour;
+                attackBehav.OnAttackAnimEnd += AttackAnimEndHandler;
             }
-        }
-        else {
-            Debug.LogWarning($"obj {name}: No AttackAnimBehaviours in Animator Controller");
+            else if (behav is TakeDamageAnimBehaviour) {
+                TakeDamageAnimBehaviour takeDamageBehav = behav as TakeDamageAnimBehaviour;
+                takeDamageBehav.OnTakeDamageAnimEnd += TakeDamageAnimEndHandler;
+            }
+
+            // Other behaviours are ignored.
         }
 
         if (attack != null) {
@@ -224,8 +245,19 @@ public abstract class ActorController : MonoBehaviour
             health.OnZeroHP -= ZeroHPHandler;
         }
 
-        foreach (AttackAnimBehaviour behav in animator.GetBehaviours<AttackAnimBehaviour>()) {
-            behav.OnAttackAnimEnd -= AttackAnimEndHandler;
+        StateMachineBehaviour[] behavList = animator.GetBehaviours<StateMachineBehaviour>();
+        foreach (StateMachineBehaviour behav in behavList) {
+
+            if (behav is AttackAnimBehaviour) {
+                AttackAnimBehaviour attackBehav = behav as AttackAnimBehaviour;
+                attackBehav.OnAttackAnimEnd -= AttackAnimEndHandler;
+            }
+            else if (behav is TakeDamageAnimBehaviour) {
+                TakeDamageAnimBehaviour takeDamageBehav = behav as TakeDamageAnimBehaviour;
+                takeDamageBehav.OnTakeDamageAnimEnd -= TakeDamageAnimEndHandler;
+            }
+
+            // Other behaviours are ignored.
         }
 
         if (attack != null) {
@@ -287,7 +319,7 @@ public abstract class ActorController : MonoBehaviour
         Attack(faceDir);
     }
 
-    public void Attack(Vector2 direction)
+    public virtual void Attack(Vector2 direction)
     {
         if (attackEnabled) {
             attackDir = direction.normalized;
@@ -386,8 +418,15 @@ public abstract class ActorController : MonoBehaviour
         OnAttackAnimationEnd?.Invoke();
     }
 
+    private void TakeDamageAnimEndHandler()
+    {
+        isTakingDamage = false;
+    }
+
     private void DamageTakenHandler(int damage)
     {
+        isTakingDamage = true;
+
         if (m_popupPrefab != null) {
             GameObject popupGO = Instantiate(m_popupPrefab, transform.position, Quaternion.identity);
             if (popupGO != null) {
@@ -422,7 +461,9 @@ public abstract class ActorController : MonoBehaviour
     protected virtual void AttackHitHandler(GameObject target)
     {
         foreach (OnHitEffect effect in m_effects) {
-            effect.Apply(target);
+            if (effect.isActiveAndEnabled) {
+                effect.Apply(target);
+            }
         }
 
         OnAttackHit?.Invoke(target);

@@ -8,6 +8,14 @@ public class PlayerController : ActorController
     protected string m_animDirYParamName = "dirY";
 
 
+    // ---------- Class Methods ----------
+    public override void Attack(Vector2 direction)
+    {
+        SetAnimationDirection(direction);
+        base.Attack(direction);
+    }
+
+
     // ---------- Unity Input System Methods ----------
     public void OnMove(InputValue value)
     {
