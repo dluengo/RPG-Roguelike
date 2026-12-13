@@ -89,11 +89,13 @@ public abstract class AttackBase : MonoBehaviour
     {
         if (!actor.isAttacking && !onCooldown) {
             animEventConsumed = false;
-            actor.Attack(direction.normalized);
+            bool attackStarted = actor.Attack(direction.normalized);
 
-            StartCoroutine(AttackCooldownCR(cooldown));
+            if (attackStarted) {
+                StartCoroutine(AttackCooldownCR(cooldown));
+            }
 
-            return true;
+            return attackStarted;
         }
 
         return false;

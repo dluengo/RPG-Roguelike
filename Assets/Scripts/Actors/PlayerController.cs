@@ -9,10 +9,10 @@ public class PlayerController : ActorController
 
 
     // ---------- Class Methods ----------
-    public override void Attack(Vector2 direction)
+    public override bool Attack(Vector2 direction)
     {
         SetAnimationDirection(direction);
-        base.Attack(direction);
+        return base.Attack(direction);
     }
 
 

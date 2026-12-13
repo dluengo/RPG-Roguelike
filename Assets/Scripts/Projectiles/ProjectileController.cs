@@ -14,6 +14,7 @@ public class ProjectileController : MonoBehaviour
 
     private Vector2 direction;
     private GameObject throwerGO;
+    private LayerMask enemyLayers;
 
 
     // ---------- Events ----------
@@ -23,6 +24,7 @@ public class ProjectileController : MonoBehaviour
     // ---------- Unity Methods ----------
     private void Start()
     {
+        
         Destroy(gameObject, lifeSpawn);
     }
 
@@ -30,43 +32,21 @@ public class ProjectileController : MonoBehaviour
     // ---------- Collision Methods ----------
     private void OnTriggerEnter2D(Collider2D collision)
     {
-        GameObject triggerGO = collision.gameObject;
+        HealthController health = collision.GetComponent<HealthController>();
+
+        ActorController throwerActor = throwerGO.GetComponent<ActorController>();
+        TrapController throwerTrap = throwerGO.GetComponent<TrapController>();
+
         ActorController triggerActor = collision.GetComponent<ActorController>();
 
-        
-        TrapController throwerTrap = null;
-        ActorController throwerActor = throwerGO.GetComponent<ActorController>();
-        if (throwerActor == null) {
-            throwerTrap = throwerGO.GetComponent<TrapController>();
-        }
+        if (health != null) {
+            if (throwerActor != null && triggerActor != null && throwerActor.IsEnemy(triggerActor) ||
+                throwerTrap != null && throwerTrap.IsEnemy(triggerActor)) {
 
-
-        // NOTE: This can be simplified in two if statements, but for now i rather
-        // leave it as is as I think it is easier to follow the logic.
-        if (throwerTrap != null) {
-            if (triggerActor != null) {
-                Vector2 kbDir = (triggerActor.transform.position - transform.position).normalized;
-
-                if (throwerTrap.IsEnemy(triggerActor)) {
-                    OnProjectileHit?.Invoke(triggerGO);
-                    triggerActor.TakeDamage(damage);
-                    Destroy(gameObject);
-                }
+                health.TakeDamage(damage);
+                OnProjectileHit?.Invoke(collision.gameObject);
+                Destroy(gameObject);
             }
-        }
-        else if (throwerActor != null) {
-            if (triggerActor != null) {
-                Vector2 kbDir = (triggerActor.transform.position - transform.position).normalized;
-
-                if (throwerActor.IsEnemy(triggerActor)) {
-                    OnProjectileHit?.Invoke(triggerGO);
-                    triggerActor.TakeDamage(damage);
-                    Destroy(gameObject);
-                }
-            }
-        }
-        else {
-            Debug.LogWarning($"obj {name}: throwerGO is not either TrapController or ActorController!");
         }
     }
 
@@ -92,6 +72,18 @@ public class ProjectileController : MonoBehaviour
         newProjectile.speed = speed;
         newProjectile.throwerGO = thrower;
         newProjectile.damage = damage;
+
+        ActorController throwerActor = thrower.GetComponent<ActorController>();
+        TrapController throwerTrap = thrower.GetComponent<TrapController>();
+        if (throwerActor != null) {
+            newProjectile.enemyLayers = throwerActor.enemyLayers;
+        }
+        else if (throwerTrap != null) {
+            newProjectile.enemyLayers = throwerTrap.enemyLayers;
+        }
+        else {
+            Debug.LogWarning("ProjectileController.CreateProjectile: thrower GameObject does not have an ActorController or TrapController component.");
+        }
 
         Rigidbody2D rb = newProjectile.GetComponent<Rigidbody2D>();
         rb.linearVelocity = newProjectile.direction * speed;

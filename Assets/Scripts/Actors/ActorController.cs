@@ -314,12 +314,12 @@ public abstract class ActorController : MonoBehaviour
         rb.linearVelocity = Vector2.zero;
     }
 
-    public void Attack()
+    public bool Attack()
     {
-        Attack(faceDir);
+        return Attack(faceDir);
     }
 
-    public virtual void Attack(Vector2 direction)
+    public virtual bool Attack(Vector2 direction)
     {
         if (attackEnabled) {
             attackDir = direction.normalized;
@@ -331,7 +331,11 @@ public abstract class ActorController : MonoBehaviour
             else {
                 isAttacking = true;
             }
+
+            return true;
         }
+
+        return false;
     }
 
     public void TakeDamage(int damage)
