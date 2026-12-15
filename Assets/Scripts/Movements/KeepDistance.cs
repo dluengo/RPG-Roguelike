@@ -37,6 +37,10 @@ public class KeepDistance : MovementBase
 
     protected virtual void Update()
     {
+        if (target == null) {
+            return;
+        }
+
         Vector2 dir = (target.position - transform.position).normalized;
         float dist = Vector2.Distance(target.position, transform.position);
         if (dist < minDistance) {

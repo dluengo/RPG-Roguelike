@@ -24,6 +24,11 @@ public abstract class UIBase : MonoBehaviour
         }
     }
 
+
+    // ---------- Abstract Methods ----------
+    public abstract void UpdateUI();
+
+
     // ---------- Public Methods ----------
     protected virtual void Show(bool show)
     {

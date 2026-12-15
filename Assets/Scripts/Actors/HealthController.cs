@@ -20,6 +20,8 @@ public class HealthController : MonoBehaviour
                 if (damage > 0) {
                     OnDamageTaken?.Invoke(damage);
                 }
+
+                OnCurrentHPChanged?.Invoke();
             }
 
             if (m_currentHealth <= 0) {
@@ -43,7 +45,7 @@ public class HealthController : MonoBehaviour
     // ---------- Events ----------
     public event Action<int> OnDamageTaken;
     public event Action OnZeroHP;
-
+    public event Action OnCurrentHPChanged;
 
 
     // ---------- Unity Methods ----------

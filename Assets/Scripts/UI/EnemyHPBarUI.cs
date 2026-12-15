@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 [RequireComponent(typeof(Slider))]
-public class HPBarUI : UIBase
+public class EnemyHPBarUI : UIBase
 {
     // ---------- Members ---------- 
     [Header("--- HPBarUI Settings ---")]
@@ -64,10 +64,17 @@ public class HPBarUI : UIBase
     }
 
 
+    // ---------- Class Methods ----------
+    public override void UpdateUI()
+    {
+        m_hpBar.value = m_hpController.currentHealth;
+    }
+
+
     // ---------- Event Handlers ---------- 
     protected virtual void DamageTakenHandler(int damage)
     {
-        m_hpBar.value = m_hpController.currentHealth;
+        UpdateUI();
     }
 
     protected virtual void ActorDeathHandler()

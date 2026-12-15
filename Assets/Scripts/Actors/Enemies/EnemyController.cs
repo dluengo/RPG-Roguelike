@@ -50,7 +50,7 @@ public class EnemyController : ActorController
     // is actually the player) is in range and attack them if so.
     protected virtual void Update()
     {
-        if (attack != null) {
+        if (attack != null && target != null) {
             if (distanceToTarget <= attack.range /*&& !isAttacking && !attack.onCooldown*/) {
                 attack.StartAttack(target);
             }

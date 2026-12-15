@@ -454,7 +454,7 @@ public abstract class ActorController : MonoBehaviour
         // and we Destroy the parent. Otherwise just Destroy itself.
         Transform parent = transform.parent;
         float delay = 2;
-        if (parent.name.Contains(m_magicWord)) {
+        if (parent != null && parent.name.Contains(m_magicWord)) {
             Destroy(parent.gameObject, delay);
         }
         else {

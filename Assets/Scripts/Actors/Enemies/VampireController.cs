@@ -7,7 +7,7 @@ public class VampireController : EnemyController
         base.Update();
 
         KeepDistance keepDistance = movement as KeepDistance;
-        if (keepDistance != null) {
+        if (keepDistance != null && target != null) {
             if (distanceToTarget > keepDistance.minDistance &&
                 distanceToTarget <= keepDistance.maxDistance) {
                 attack.StartAttack(dirToTarget);
